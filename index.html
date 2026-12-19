@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZZZ agent wheel</title>
+<meta name="claude:search" content="A fan-made spinning decision wheel of adult female agents from Zenless Zone Zero. Type your name, spin the colorful prize wheel and see which agent you get, then compare picks with friends on a shared who-got-who board. Cobalt street-poster style with sticker cards, like a wheel of names or random picker.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600;700&family=Bungee&display=swap">
+<style>
+:root{color-scheme:light;--bg:#2b3df5;--ink:#101014;--pink:#ff3b8d;--sun:#ffd60a;--soft:#55556a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(rgba(255,255,255,.13) 1.3px,transparent 1.6px) 0 0/16px 16px;color:#fff;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{padding-top:clamp(20px,3.5vw,44px)}
+h1{margin:0;font:400 clamp(32px,6vw,52px)/1.05 Bungee,Impact,sans-serif;text-shadow:3px 3px 0 var(--ink)}
+.sub{margin:.5em 0 0;font-size:17px;font-weight:500;max-width:56ch}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,44px);align-items:start;padding-block:22px 40px}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.wrap{position:relative;width:min(100%,600px,max(300px,calc(100svh - 340px)));aspect-ratio:1;margin:12px auto 0}
+.wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#fx{pointer-events:none}
+.pointer{position:absolute;left:50%;top:-14px;width:46px;margin-left:-23px;z-index:2;filter:none}
+.pointer svg{display:block;width:100%;height:auto;transform-origin:50% 12%}
+.pointer.hit svg{animation:hit .14s ease-out}
+@keyframes hit{from{transform:rotate(-18deg)}to{transform:rotate(0)}}
+.hub{position:absolute;left:39%;top:39%;width:22%;height:22%;border-radius:50%;background:var(--pink);color:var(--ink);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:400 clamp(15px,2.6vw,24px) Bungee,Impact,sans-serif;cursor:pointer;padding:0}
+.hub:active:not(:disabled){box-shadow:0 1px 0 var(--ink);translate:0 4px}
+form.ctl{width:min(100%,600px);margin:20px auto 0}
+label{display:block;font-weight:700;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 180px;min-height:50px;padding:10px 14px;font:600 17px Barlow,system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.go{flex:0 0 auto;min-height:50px;padding:0 30px;font:400 19px Bungee,Impact,sans-serif;color:var(--ink);background:var(--pink);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink)}
+.go:active:not(:disabled){box-shadow:0 1px 0 var(--ink);translate:0 3px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.hint{min-height:1.55em;margin:8px 0 0;font-weight:600;color:#ffe56b}
+.side{display:grid;gap:22px}
+.card{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px clamp(16px,2.4vw,24px)}
+.lbl{margin:0;font-weight:700;color:var(--soft)}
+.big{margin:.12em 0 .25em;font:400 clamp(28px,4vw,42px)/1.05 Bungee,Impact,sans-serif;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.chips span{padding:2px 11px;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:14px;background:#f1f1f5}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.ghost{min-height:44px;padding:0 16px;font-weight:700;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
+.ghost:hover:not(:disabled){background:#fff1f7}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2{margin:0;font:400 23px/1.1 Bungee,Impact,sans-serif}
+#count{font-weight:700;color:var(--soft)}
+.note{margin:10px 0 4px;color:#3d3d4d}
+ol{list-style:none;margin:6px 0 0;padding:0;max-height:min(60vh,520px);overflow-y:auto}
+ol li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:10px 0;border-top:2px dashed #d6d6e0}
+ol li:first-child{border-top:0}
+.who{font-weight:700;overflow-wrap:anywhere}
+.who em{font-style:normal;color:#c2185b}
+.when{color:var(--soft);font-size:14px;text-align:end}
+.pick{grid-column:1/-1;font:400 18px/1.2 Bungee,Impact,sans-serif;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.pick i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.own{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:14px;border-top:3px solid var(--ink)}
+.own .q{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700}
+.danger{border-color:#c2185b;color:#c2185b}
+.editor{padding-bottom:40px}
+.editor .card{max-width:1240px;margin:0 auto}
+.editor p{margin:.4em 0 0;color:#3d3d4d}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none}
+#chips li{display:flex;align-items:center;gap:2px;padding-left:12px;border:2px solid var(--ink);border-radius:999px;font-weight:700;background:#f6f6fa}
+#chips button{min-width:44px;min-height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink);border-radius:999px}
+#chips button:hover{color:#c2185b}
+#addForm .row{max-width:560px}
+footer{padding-bottom:36px}
+footer p{margin:0;font-size:15px;font-weight:500;opacity:.92}
+@media (prefers-reduced-motion:reduce){.pointer.hit svg{animation:none}.go:active,.hub:active{translate:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>ZZZ agent wheel</h1>
+  <p class="sub">Type your name, spin, and see which agent you got. Your friends' spins show up on the board.</p>
+</div></header>
+
+<main class="band in">
+  <section aria-label="Wheel">
+    <div class="wrap" id="wrap">
+      <canvas id="wheel" role="img" aria-label="A wheel with every agent's name on it"></canvas>
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <div class="pointer" id="pointer" aria-hidden="true"><svg viewBox="0 0 46 56"><path d="M5 5h36L23 51z" fill="#ff3b8d" stroke="#101014" stroke-width="5" stroke-linejoin="round"/></svg></div>
+      <button class="hub" id="hub" type="button" aria-label="Spin the wheel">Spin</button>
+    </div>
+    <form class="ctl" id="form" autocomplete="off">
+      <label for="who">Your name</label>
+      <div class="row">
+        <input id="who" name="who" maxlength="24" placeholder="Type your name" autocomplete="nickname">
+        <button class="go" id="spin" type="submit">Spin</button>
+      </div>
+      <p class="hint" id="hint" role="status"></p>
+    </form>
+  </section>
+
+  <div class="side">
+    <section class="card" aria-live="polite">
+      <p class="lbl" id="rLbl">Your pick</p>
+      <p class="big" id="rName">Spin to find out</p>
+      <p class="chips" id="rMeta"></p>
+      <div class="acts">
+        <button class="ghost" id="copy" type="button" disabled>Copy result</button>
+        <button class="ghost" id="mute" type="button" aria-pressed="true">Sound: on</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="bh"><h2>Who got who</h2><span id="count"></span></div>
+      <p class="note" id="note">Loading the board…</p>
+      <ol id="list"></ol>
+      <div class="own" id="owner" hidden>
+        <button class="ghost" id="editBtn" type="button">Edit wheel</button>
+        <button class="ghost danger" id="clearBtn" type="button">Clear board</button>
+        <div class="q" id="confirm" hidden>
+          <span>Clear every spin?</span>
+          <button class="ghost danger" id="yes" type="button">Clear</button>
+          <button class="ghost" id="no" type="button">Keep</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band editor" id="editor" hidden>
+  <div class="card">
+    <div class="bh"><h2>Edit the wheel</h2><button class="ghost" id="done" type="button">Done</button></div>
+    <p>Changes show up for everyone who opens the wheel. Keep at least two names.</p>
+    <ul id="chips"></ul>
+    <form id="addForm" autocomplete="off">
+      <label for="addName">Add a name</label>
+      <div class="row">
+        <input id="addName" maxlength="32" placeholder="Agent name">
+        <button class="go" id="addBtn" type="submit">Add</button>
+      </div>
+      <p class="hint" id="edHint" role="status" style="color:#c2185b"></p>
+    </form>
+    <button class="ghost" id="reset" type="button">Reset to the original list</button>
+  </div>
+</section>
+
+<footer class="band"><div class="in">
+  <p><span id="n">22</span> agents on the wheel, all adults. Fan-made for fun, not affiliated with HoYoverse. Every spin is random.</p>
+</div></footer>
+
+<script>
+{
+const AGENTS=[
+ {n:"Miyabi",f:"Hoshimi Miyabi",e:"Ice",r:"Anomaly",k:"S"},
+ {n:"Jane Doe",f:"Jane Doe",e:"Physical",r:"Anomaly",k:"S"},
+ {n:"Nicole",f:"Nicole Demara",e:"Ether",r:"Support",k:"A"},
+ {n:"Evelyn",f:"Evelyn Chevalier",e:"Fire",r:"Attack",k:"S"},
+ {n:"Yanagi",f:"Tsukishiro Yanagi",e:"Electric",r:"Anomaly",k:"S"},
+ {n:"Caesar",f:"Caesar King",e:"Physical",r:"Defense",k:"S"},
+ {n:"Astra Yao",f:"Astra Yao",e:"Ether",r:"Support",k:"S"},
+ {n:"Soldier 11",f:"Soldier 11",e:"Fire",r:"Attack",k:"S"},
+ {n:"Grace",f:"Grace Howard",e:"Electric",r:"Anomaly",k:"S"},
+ {n:"Yidhari",f:"Yidhari",e:"Ice",r:"Rupture",k:"S"},
+ {n:"Zhu Yuan",f:"Zhu Yuan",e:"Ether",r:"Attack",k:"S"},
+ {n:"Rina",f:"Alexandrina Sebastiane",e:"Electric",r:"Support",k:"S"},
+ {n:"Pulchra",f:"Pulchra Fellini",e:"Physical",r:"Stun",k:"A"},
+ {n:"Sunbringer",f:"Sunbringer",e:"Fire",r:"Armorer",k:"S"},
+ {n:"Yixuan",f:"Yixuan",e:"Ether",r:"Rupture",k:"S"},
+ {n:"Promeia",f:"Promeia",e:"Ice",r:"Anomaly",k:"S"},
+ {n:"Trigger",f:"Trigger",e:"Electric",r:"Stun",k:"S"},
+ {n:"Orphie & Magus",f:"Orphie & Magus",e:"Fire",r:"Attack",k:"S"},
+ {n:"Velina",f:"Velina",e:"Wind",r:"Anomaly",k:"S"},
+ {n:"Kafka",f:"Kafka",e:"Electric",r:"Anomaly",k:"S"},
+ {n:"Sigrid",f:"Sigrid",e:"Ice",r:"Attack",k:"S"},
+ {n:"Robin",f:"Robin",e:"Ether",r:"Defense",k:"S"}
+];
+const COLORS=[["#ff3b8d","#101014"],["#ffd60a","#101014"],["#ffffff","#101014"],["#101014","#ffffff"],["#38c6ff","#101014"],["#ff7a1a","#101014"]];
+const EL={Ice:"#9fe6ff",Fire:"#ff9a5c",Electric:"#8fa2ff",Ether:"#ff9fd0",Physical:"#ffd84d",Wind:"#9be8cf"};
+const TAU=Math.PI*2;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+let list=AGENTS.slice(),pending=null,rot=0,spinning=false,last=null;
+let DB=null,canW=null,readOnly=false,isOwner=false,board=new Map(),bstate="loading";
+let muted=store.get("zzzw.mute")==="1",ac=null,saving=false,dirty=false;
+const chains={};
+
+const wrap=$("wrap"),cv=$("wheel"),fx=$("fx"),ctx=cv.getContext("2d"),fctx=fx.getContext("2d");
+const off=document.createElement("canvas"),octx=off.getContext("2d");
+let size=0,dpr=1;
+
+function colorFor(i,n){let k=i%6;if(n>1&&i===n-1&&k===0)k=2;return COLORS[k]}
+
+function build(){
+  size=wrap.clientWidth;dpr=Math.min(window.devicePixelRatio||1,2.5);
+  if(!size)return;
+  const px=Math.round(size*dpr);
+  for(const c of [cv,fx,off]){c.width=px;c.height=px}
+  const g=octx,c=size/2,R=c-3,r=R-11,n=list.length,s=TAU/n,hub=size*.11+5;
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,size,size);
+  g.beginPath();g.arc(c,c,R,0,TAU);g.fillStyle="#101014";g.fill();
+  for(let i=0;i<n;i++){
+    const a=i*s-Math.PI/2;
+    g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a,a+s);g.closePath();
+    g.fillStyle=colorFor(i,n)[0];g.fill();
+    g.lineWidth=2.5;g.strokeStyle="#101014";g.stroke();
+  }
+  const pad=Math.max(10,size*.03),room=r-pad-hub-6;
+  for(let i=0;i<n;i++){
+    const a=i*s-Math.PI/2+s/2;
+    let f=Math.max(9,Math.min(19,size*.04,2*(hub+room*.5)*Math.sin(s/2)*.85));
+    const font=()=>`700 ${f}px "Barlow Condensed","Arial Narrow",sans-serif`;
+    g.save();g.translate(c,c);g.rotate(a);
+    g.textAlign="right";g.textBaseline="middle";g.fillStyle=colorFor(i,n)[1];g.font=font();
+    let t=list[i].n;
+    while(g.measureText(t).width>room&&f>9){f-=.5;g.font=font()}
+    if(g.measureText(t).width>room){while(t.length>1&&g.measureText(t+"…").width>room)t=t.slice(0,-1);t+="…"}
+    g.fillText(t,r-pad,1);g.restore();
+  }
+  for(let i=0;i<n;i++){
+    const a=i*s-Math.PI/2;
+    g.beginPath();g.arc(c+(R-5.5)*Math.cos(a),c+(R-5.5)*Math.sin(a),2.6,0,TAU);g.fillStyle="#fff";g.fill();
+  }
+  g.beginPath();g.arc(c,c,hub,0,TAU);g.fillStyle="#101014";g.fill();
+  render();
+}
+
+function render(){
+  if(!size)return;
+  const w=cv.width;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,w);
+  ctx.save();ctx.translate(w/2,w/2);ctx.rotate(rot);ctx.drawImage(off,-w/2,-w/2);ctx.restore();
+}
+
+function idxAt(r){const n=list.length,s=TAU/n,a=((-r%TAU)+TAU)%TAU;return Math.min(n-1,Math.floor(a/s))}
+
+function hint(m){$("hint").textContent=m}
+
+function audio(){
+  if(muted)return null;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume().catch(()=>{})}catch(e){ac=null}
+  return ac;
+}
+function blip(f,d,v,type){
+  if(muted||!ac)return;
+  try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}
+}
+const ptr=$("pointer");
+function tick(){blip(1500,.03,.035);if(reduce)return;ptr.classList.remove("hit");void ptr.offsetWidth;ptr.classList.add("hit")}
+function ding(){blip(880,.35,.08,"triangle");setTimeout(()=>blip(1320,.55,.07,"triangle"),110)}
+
+function setBusy(b){$("spin").disabled=b;$("hub").disabled=b;$("spin").textContent=b?"Spinning…":"Spin"}
+
+function spin(){
+  if(spinning||list.length<2)return;
+  const who=$("who").value.trim();
+  if(!who){hint("Type your name first so everyone knows who got who.");$("who").focus();return}
+  store.set("zzzw.name",who);
+  audio();
+  spinning=true;setBusy(true);hint("");
+  const n=list.length,s=TAU/n,t=Math.floor(rnd()*n),u=.15+rnd()*.7;
+  const delta=(((-(t+u)*s-rot)%TAU)+TAU)%TAU;
+  const turns=reduce?1:5+Math.floor(rnd()*3);
+  const from=rot,to=rot+turns*TAU+delta,dur=reduce?700:5200+rnd()*900,t0=performance.now();
+  let li=idxAt(rot),lt=0;
+  const step=now=>{
+    const p=Math.min(1,(now-t0)/dur),e=1-(1-p)**4;
+    rot=from+(to-from)*e;render();
+    const i=idxAt(rot);
+    if(i!==li){li=i;if(now-lt>40){lt=now;tick()}}
+    if(p<1)requestAnimationFrame(step);else done(t,who);
+  };
+  requestAnimationFrame(step);
+}
+
+function showResult(who,a,old){
+  $("rLbl").textContent=(old?"Last spin: ":"")+who+" got";
+  $("rName").textContent=a.f||a.n;
+  const bits=[a.e,a.r,a.k?a.k+"-rank":""].filter(Boolean);
+  $("rMeta").innerHTML=bits.map((b,i)=>`<span${i===0&&EL[a.e]?` style="background:${EL[a.e]}"`:""}>${esc(b)}</span>`).join("");
+  $("copy").disabled=false;
+}
+
+function done(t,who){
+  rot%=TAU;spinning=false;setBusy(false);
+  const a=list[t];last={who,a};
+  store.set("zzzw.last",JSON.stringify(last));
+  showResult(who,a,false);
+  sparks();ding();save(who,a);
+  if(pending){list=pending;pending=null;build()}
+}
+
+function idFor(name){
+  let o="";
+  for(const x of new TextEncoder().encode(name.trim().toLowerCase())){
+    const ch=String.fromCharCode(x);
+    o+=/[a-z0-9]/.test(ch)?ch:x===32?"-":"~"+x.toString(16).padStart(2,"0");
+  }
+  return ("p-"+o).slice(0,190);
+}
+
+function save(who,a){
+  if(!DB||readOnly||canW===false)return;
+  const id=idFor(who),prev=board.get(id);
+  const doc={who:who.slice(0,24),pick:(a.f||a.n).slice(0,48),e:a.e||"",at:Date.now(),n:Math.min(9999,(prev?prev.n:0)+1)};
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>DB.doc("spins/"+id).set(doc)).catch(err=>{
+    const code=err&&err.code;
+    if(code==="invalid_argument"){readOnly=true;renderBoard()}
+    else if(code==="quota_exceeded")hint("The board is full. The owner can clear it.");
+    else hint("That spin didn't save to the board. Try again in a bit.");
+  });
+}
+
+function ago(ms){
+  const s=Math.max(0,(Date.now()-ms)/1000);
+  if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago";
+}
+
+function clean(d){
+  if(!d||typeof d.who!=="string"||typeof d.pick!=="string")return null;
+  const who=d.who.trim().slice(0,24),pick=d.pick.trim().slice(0,48);
+  if(!who||!pick)return null;
+  return{who,pick,e:typeof d.e==="string"?d.e:"",at:Number.isFinite(d.at)?d.at:0,n:Number.isFinite(d.n)?Math.max(1,Math.min(9999,Math.floor(d.n))):1};
+}
+
+function renderBoard(){
+  const rows=[...board.values()].sort((a,b)=>b.at-a.at);
+  const me=(store.get("zzzw.name")||"").trim().toLowerCase();
+  $("list").innerHTML=rows.map(r=>`<li><span class="who">${esc(r.who)}${r.who.toLowerCase()===me?" <em>(you)</em>":""}</span><span class="when">${r.at?esc(ago(r.at)):""}${r.n>1?" · rerolled "+(r.n-1)+"×":""}</span><span class="pick"><i style="background:${EL[r.e]||"#e4e4ec"}"></i>${esc(r.pick)}</span></li>`).join("");
+  $("count").textContent=rows.length?rows.length+(rows.length===1?" person":" people"):"";
+  let m={none:"The board isn't available here. You can still spin and use Copy result to share.",loading:"Loading the board…",slow:"Can't reach the board yet. Spins still work.",error:"The board stopped updating.",live:rows.length?"":"No spins yet. Be the first."}[bstate];
+  if(DB&&(readOnly||canW===false))m=(m?m+" ":"")+"Your spins don't save from this link, so use Copy result to share yours.";
+  $("note").textContent=m;$("note").hidden=!m;
+}
+
+function cleanList(raw){
+  if(!Array.isArray(raw))return null;
+  const out=[];
+  for(const x of raw.slice(0,40)){
+    if(!x||typeof x.n!=="string")continue;
+    const n=x.n.trim().slice(0,32);if(!n)continue;
+    out.push({n,f:typeof x.f==="string"&&x.f.trim()?x.f.trim().slice(0,48):n,e:typeof x.e==="string"?x.e.slice(0,16):"",r:typeof x.r==="string"?x.r.slice(0,16):"",k:x.k==="S"||x.k==="A"?x.k:""});
+  }
+  return out.length>=2?out:null;
+}
+
+function setList(l){
+  if(spinning)pending=l;else{list=l;build()}
+  $("n").textContent=l.length;
+  if(!$("editor").hidden)renderChips();
+}
+function applyRemote(l){if(!same(pending||list,l))setList(l)}
+
+async function saveList(){
+  if(!DB)return;
+  if(saving){dirty=true;return}
+  saving=true;
+  const cur=pending||list;
+  try{
+    if(same(cur,AGENTS))await DB.doc("config/wheel").delete();
+    else await DB.doc("config/wheel").set({list:cur});
+    $("edHint").textContent="";
+  }catch(e){$("edHint").textContent="Couldn't save that change. Try again."}
+  saving=false;
+  if(dirty){dirty=false;saveList()}
+}
+
+function renderChips(){
+  const cur=pending||list;
+  $("chips").innerHTML=cur.map((a,i)=>`<li><span>${esc(a.n)}</span><button type="button" data-i="${i}" aria-label="Remove ${esc(a.n)}">×</button></li>`).join("");
+}
+
+function sparks(){
+  if(reduce||!size)return;
+  const W=fx.width,cx=W/2,cy=46*dpr,cols=["#ff3b8d","#ffd60a","#ffffff","#38c6ff","#ff7a1a"],ps=[];
+  for(let i=0;i<80;i++){
+    const a=-Math.PI/2+(rnd()-.5)*Math.PI*1.6,v=(2+rnd()*6)*dpr;
+    ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:45+rnd()*40,age:0,c:cols[i%5],w:(1.5+rnd()*2)*dpr});
+  }
+  const frame=()=>{
+    fctx.setTransform(1,0,0,1,0,0);fctx.clearRect(0,0,W,W);
+    let alive=0;
+    for(const p of ps){
+      if(p.age>=p.life)continue;alive++;
+      p.age++;p.vy+=.16*dpr;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;
+      fctx.globalAlpha=1-p.age/p.life;fctx.strokeStyle=p.c;fctx.lineWidth=p.w;fctx.lineCap="round";
+      fctx.beginPath();fctx.moveTo(p.x,p.y);fctx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);fctx.stroke();
+    }
+    fctx.globalAlpha=1;
+    if(alive)requestAnimationFrame(frame);else fctx.clearRect(0,0,W,W);
+  };
+  requestAnimationFrame(frame);
+}
+
+function setMute(){$("mute").textContent=muted?"Sound: off":"Sound: on";$("mute").setAttribute("aria-pressed",String(!muted))}
+
+$("form").addEventListener("submit",e=>{e.preventDefault();spin()});
+$("hub").addEventListener("click",spin);
+$("who").addEventListener("input",()=>{if($("hint").textContent.startsWith("Type your name"))hint("")});
+$("mute").addEventListener("click",()=>{muted=!muted;store.set("zzzw.mute",muted?"1":"0");setMute();if(!muted)audio()});
+$("copy").addEventListener("click",()=>{
+  if(!last)return;
+  const text=`${last.who} got ${last.a.f||last.a.n} on the ZZZ agent wheel!`;
+  try{navigator.clipboard.writeText(text).then(()=>hint("Copied. Paste it in your group chat."),()=>hint("Copy this: "+text))}catch(e){hint("Copy this: "+text)}
+});
+$("clearBtn").addEventListener("click",()=>{$("confirm").hidden=false;$("clearBtn").hidden=true});
+$("no").addEventListener("click",()=>{$("confirm").hidden=true;$("clearBtn").hidden=false});
+$("yes").addEventListener("click",async()=>{
+  $("confirm").hidden=true;$("clearBtn").hidden=false;
+  if(!DB)return;
+  try{for(const id of [...board.keys()])await DB.doc("spins/"+id).delete();hint("Board cleared.")}catch(e){hint("Couldn't clear everything. Try again.")}
+});
+$("editBtn").addEventListener("click",()=>{$("editor").hidden=false;renderChips();$("editor").scrollIntoView({behavior:reduce?"auto":"smooth"})});
+$("done").addEventListener("click",()=>{$("editor").hidden=true;$("editBtn").focus()});
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  const cur=pending||list;
+  if(cur.length<=2){$("edHint").textContent="The wheel needs at least two names.";return}
+  setList(cur.filter((_,i)=>i!==Number(b.dataset.i)));saveList();
+});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("addName").value.trim().slice(0,32),cur=pending||list;
+  if(!name)return;
+  if(cur.some(a=>a.n.toLowerCase()===name.toLowerCase())){$("edHint").textContent="That name is already on the wheel.";return}
+  if(cur.length>=40){$("edHint").textContent="The wheel holds up to 40 names.";return}
+  setList([...cur,{n:name,f:name,e:"",r:"",k:""}]);$("addName").value="";$("edHint").textContent="";saveList();
+});
+$("reset").addEventListener("click",()=>{setList(AGENTS.slice());saveList()});
+
+$("who").value=store.get("zzzw.name")||"";
+setMute();
+try{const l=JSON.parse(store.get("zzzw.last")||"null");if(l&&typeof l.who==="string"&&l.a&&typeof l.a.n==="string"){last={who:l.who.slice(0,24),a:{n:String(l.a.n).slice(0,32),f:String(l.a.f||l.a.n).slice(0,48),e:String(l.a.e||""),r:String(l.a.r||""),k:l.a.k==="S"||l.a.k==="A"?l.a.k:""}};showResult(last.who,last.a,true)}}catch(e){}
+
+const ro=new ResizeObserver(()=>build());
+ro.observe(wrap);
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 16px "Barlow Condensed"'),document.fonts.ready]).then(build,build);
+renderBoard();
+
+const use=name=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(name)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+async function init(){
+  if(!(window.claude&&window.claude.use)){bstate="none";renderBoard();return}
+  const slow=setTimeout(()=>{if(bstate==="loading"){bstate="slow";renderBoard()}},10000);
+  const [db,user]=await Promise.all([use("db"),use("user")]);
+  if(user){
+    try{isOwner=!!(await user.isOwner())}catch(e){}
+    try{canW=await user.can("data.write")}catch(e){canW=null}
+  }
+  if(!db){clearTimeout(slow);bstate="none";renderBoard();return}
+  DB=db;
+  if(isOwner)$("owner").hidden=false;
+  DB.collection("spins").orderBy("at","desc").limit(100).onSnapshot(snap=>{
+    const m=new Map();
+    for(const d of snap.docs){const v=clean(d.data());if(v)m.set(d.id,v)}
+    board=m;
+    if(!snap.metadata.fromCache){bstate="live";clearTimeout(slow)}
+    renderBoard();
+  },()=>{clearTimeout(slow);bstate="error";renderBoard()});
+  DB.doc("config/wheel").onSnapshot(s=>{
+    if(s.metadata.hasPendingWrites||saving)return;
+    if(s.exists){const l=cleanList((s.data()||{}).list);if(l)applyRemote(l)}
+    else if(!s.metadata.fromCache)applyRemote(AGENTS.slice());
+  },()=>{});
+}
+if(document.readyState==="complete")init();else addEventListener("load",init);
+setInterval(renderBoard,60000);
+}
+</script>
+</body>
+</html>

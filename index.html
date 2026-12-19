@@ -6,6 +6,16 @@
 <title>ZZZ agent wheel</title>
 <meta name="claude:search" content="A fan-made spinning decision wheel of adult female agents from Zenless Zone Zero. Type your name, spin the colorful prize wheel and see which agent you get, then compare picks with friends on a shared who-got-who board. Cobalt street-poster style with sticker cards, like a wheel of names or random picker.">
 <link rel="artifact-thumbnail" href="thumb.png">
+<meta name="description" content="Spin the wheel and see which Zenless Zone Zero agent you got. A fan-made decision wheel for you and your friends.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZZZ agent wheel">
+<meta property="og:description" content="Spin the wheel and see which Zenless Zone Zero agent you got. A fan-made decision wheel for you and your friends.">
+<meta property="og:url" content="https://nottiko1010-ai.github.io/zzz1/">
+<meta property="og:image" content="https://nottiko1010-ai.github.io/zzz1/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A colorful prize wheel of agent names with a pink Spin button">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600;700&family=Bungee&display=swap">
@@ -81,7 +91,7 @@ footer p{margin:0;font-size:15px;font-weight:500;opacity:.92}
 <body>
 <header class="band"><div class="in">
   <h1>ZZZ agent wheel</h1>
-  <p class="sub">Type your name, spin, and see which agent you got. Your friends' spins show up on the board.</p>
+  <p class="sub" id="sub">Type your name, spin, and see which agent you got. Your friends' spins show up on the board.</p>
 </div></header>
 
 <main class="band in">
@@ -335,7 +345,7 @@ function renderBoard(){
   const me=(store.get("zzzw.name")||"").trim().toLowerCase();
   $("list").innerHTML=rows.map(r=>`<li><span class="who">${esc(r.who)}${r.who.toLowerCase()===me?" <em>(you)</em>":""}</span><span class="when">${r.at?esc(ago(r.at)):""}${r.n>1?" · rerolled "+(r.n-1)+"×":""}</span><span class="pick"><i style="background:${EL[r.e]||"#e4e4ec"}"></i>${esc(r.pick)}</span></li>`).join("");
   $("count").textContent=rows.length?rows.length+(rows.length===1?" person":" people"):"";
-  let m={none:"The board isn't available here. You can still spin and use Copy result to share.",loading:"Loading the board…",slow:"Can't reach the board yet. Spins still work.",error:"The board stopped updating.",live:rows.length?"":"No spins yet. Be the first."}[bstate];
+  let m={none:"Spins don't save on this copy of the wheel. Tap Copy result and paste it in your group chat to compare.",loading:"Loading the board…",slow:"Can't reach the board yet. Spins still work.",error:"The board stopped updating.",live:rows.length?"":"No spins yet. Be the first."}[bstate];
   if(DB&&(readOnly||canW===false))m=(m?m+" ":"")+"Your spins don't save from this link, so use Copy result to share yours.";
   $("note").textContent=m;$("note").hidden=!m;
 }
@@ -445,15 +455,16 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 16p
 renderBoard();
 
 const use=name=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(name)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+function noBoard(){bstate="none";$("sub").textContent="Type your name, spin, and see which agent you got. Then copy your result into your group chat.";renderBoard()}
 async function init(){
-  if(!(window.claude&&window.claude.use)){bstate="none";renderBoard();return}
+  if(!(window.claude&&window.claude.use)){noBoard();return}
   const slow=setTimeout(()=>{if(bstate==="loading"){bstate="slow";renderBoard()}},10000);
   const [db,user]=await Promise.all([use("db"),use("user")]);
   if(user){
     try{isOwner=!!(await user.isOwner())}catch(e){}
     try{canW=await user.can("data.write")}catch(e){canW=null}
   }
-  if(!db){clearTimeout(slow);bstate="none";renderBoard();return}
+  if(!db){clearTimeout(slow);noBoard();return}
   DB=db;
   if(isOwner)$("owner").hidden=false;
   DB.collection("spins").orderBy("at","desc").limit(100).onSnapshot(snap=>{

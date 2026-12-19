@@ -2,6 +2,8 @@
 
 A spinning decision wheel of adult female agents from *Zenless Zone Zero*. Type your name, spin the wheel, and see which agent you got. Then compare picks with your friends on the "Who got who" board.
 
+**Play it here: [nottiko1010-ai.github.io/zzz1](https://nottiko1010-ai.github.io/zzz1/)**
+
 ![The ZZZ agent wheel: a colorful prize wheel with agent names around it and a pink Spin button in the middle](thumb.png)
 
 ## How it works
@@ -27,13 +29,15 @@ Miyabi, Jane Doe, Nicole, Evelyn, Yanagi, Caesar, Astra Yao, Soldier 11, Grace, 
 
 Characters who are kids, look like kids, or are students are left out on purpose. So are a few whose age couldn't be confirmed. Who counts as an adult was decided from the game's own character data, which marks each character's body type, along with who is clearly a grown-up in the story. The character list comes from [EnkaNetwork's community game data](https://github.com/EnkaNetwork/API-docs/blob/master/store/zzz/avatars.json), checked in December 2026.
 
-## Running it
+## Where to play
 
-The whole wheel is one file, `index.html`. Open it in any web browser and you can spin and copy results right away.
+The whole wheel is one file, `index.html`, and it runs in three places:
 
-The shared **Who got who** board and the wheel editor need the page to be hosted as a Claude artifact on claude.ai, because they save to the artifact's built-in database. Opened anywhere else, the page still works, and the board shows a note saying it isn't available there.
+- **The website**, at [nottiko1010-ai.github.io/zzz1](https://nottiko1010-ai.github.io/zzz1/), is hosted free by GitHub Pages from this repository. Anyone can open it with no account. Spinning and **Copy result** work there, but the **Who got who** board doesn't.
+- **On claude.ai**, the wheel is a Claude artifact. That's where the shared **Who got who** board and the wheel editor work, because they save to the artifact's built-in database. Everyone can spin, but a spin only saves to the board if the person can write to the page. The owner always can, and so can friends invited by email with edit access. Everyone else can use **Copy result** to share their pick.
+- **On your own computer**, open `index.html` in any web browser. Like the website, it spins and copies results but has no board.
 
-On claude.ai, everyone can spin. A spin is only saved to the board if the person has permission to write to the page: the owner always does, and so do friends invited by email with edit access. Everyone else can use **Copy result** to share their pick.
+Changes pushed to the `main` branch show up on the website a minute or two later.
 
 ## Files
 

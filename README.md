@@ -55,6 +55,7 @@ Grown-up characters only, and no photos of real people.
 | `index.html` | The wheel page, with all of its code and styles in one file |
 | `thumb.png` | The 1200×630 preview picture that shows when the link is shared |
 | `smash/index.html` | The smash or pass game, also in one file |
+| `smash/thumb.png` | The game's 1200×630 preview picture |
 
 ## Credits
 

@@ -39,12 +39,22 @@ The whole wheel is one file, `index.html`, and it runs in three places:
 
 Changes pushed to the `main` branch show up on the website a minute or two later.
 
+## Also here: ZZZ smash or pass
+
+`smash/index.html` is a second game. First you add character photos and give each one a name. Then each player types their name and swipes right to smash or left to pass, using the buttons or the arrow keys if they prefer. The results page ranks the characters by how often they got smashed and shows who picked what.
+
+- **On claude.ai**, the deck and everyone's picks are shared. The owner and Editors add the photos. A player's picks save if they can write to the page. Everyone else can still play, but their picks only show on their own device.
+- **On the website**, at [nottiko1010-ai.github.io/zzz1/smash](https://nottiko1010-ai.github.io/zzz1/smash/), it works on one device. Photos you add stay on that device until you close the page, so pass the phone around.
+
+Grown-up characters only, and no photos of real people.
+
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The wheel page, with all of its code and styles in one file |
 | `thumb.png` | The 1200×630 preview picture that shows when the link is shared |
+| `smash/index.html` | The smash or pass game, also in one file |
 
 ## Credits
 

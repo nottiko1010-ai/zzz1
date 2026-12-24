@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZZZ smash or pass</title>
+<meta name="claude:search" content="A fan-made smash or pass card game for Zenless Zone Zero characters. Add character photos and names first, then each player swipes right to smash or left to pass, and a shared ranking shows what everyone picked. Swipe cards like a dating app on a cobalt street-poster background, similar to hot or not or a tier ranking game.">
+<meta name="description" content="Add character photos, then swipe right to smash or left to pass, and see what everyone picked. A fan-made game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bungee&display=swap">
+<style>
+:root{color-scheme:light;--bg:#2b3df5;--ink:#101014;--pink:#ff3b8d;--deep:#c2185b;--sun:#ffd60a;--soft:#55556a;--line:#d6d6e0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(rgba(255,255,255,.13) 1.3px,transparent 1.6px) 0 0/16px 16px;color:#fff;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{padding-top:clamp(20px,3.5vw,40px)}
+h1{margin:0;font:400 clamp(32px,6vw,52px)/1.05 Bungee,Impact,sans-serif;text-shadow:3px 3px 0 var(--ink)}
+.sub{margin:.5em 0 0;font-size:17px;font-weight:500;max-width:60ch}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+nav button{min-height:44px;padding:0 20px;font:700 16px Barlow,system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink)}
+nav button[aria-current=page]{background:var(--pink)}
+main{padding-block:22px 40px}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;min-height:50px;padding:10px 14px;font:600 17px Barlow,system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px}
+.go{min-height:50px;padding:0 26px;font:400 18px Bungee,Impact,sans-serif;color:var(--ink);background:var(--pink);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink)}
+.go:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 var(--ink)}
+.ghost{min-height:44px;padding:0 16px;font-weight:700;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
+.danger{border-color:var(--deep);color:var(--deep)}
+.card{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px clamp(16px,2.4vw,24px)}
+h2{margin:0;font:400 23px/1.1 Bungee,Impact,sans-serif}
+h3{margin:24px 0 0;font:400 18px Bungee,Impact,sans-serif}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt{font-weight:700;color:var(--soft)}
+.note{margin:10px 0 0;color:#3d3d4d}
+.hint{min-height:1.55em;margin:8px 0 0;font-weight:600;color:#ffe56b}
+.card .hint{color:var(--deep)}
+.lbl{margin:0;font-weight:700;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.th{width:48px;height:48px;object-fit:cover;border:2px solid var(--ink);border-radius:10px;background:#e9ecff}
+
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);grid-template-rows:auto 1fr;grid-template-areas:"stage name" "stage picks";gap:18px clamp(20px,3vw,44px);align-items:start}
+.nameBox{grid-area:name}.col{grid-area:stage}.picks{grid-area:picks}
+@media (max-width:860px){.play{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"name" "stage" "picks"}}
+.col{width:min(100%,440px);margin:0 auto}
+.prog{margin:0 0 10px;font-weight:700;text-align:center}
+.stack{position:relative;width:min(100%,max(240px,calc((100svh - 470px)*.75)));aspect-ratio:3/4;margin:0 auto}
+.sc{position:absolute;inset:0;overflow:hidden;background:#e9ecff;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sc img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sc.broken img{visibility:hidden}
+.sc .nm{position:absolute;inset:auto 0 0 0;margin:0;padding:56px 18px 16px;background:linear-gradient(rgba(16,16,20,0),rgba(16,16,20,.86));color:#fff;font:400 clamp(24px,5vw,34px)/1.05 Bungee,Impact,sans-serif;overflow-wrap:anywhere}
+.sc.back{transform:translateY(12px) scale(.95);pointer-events:none}
+.sc.top{cursor:grab}
+.st{position:absolute;top:20px;padding:4px 12px;font:400 28px/1.1 Bungee,Impact,sans-serif;background:#fff;border:4px solid currentColor;border-radius:12px;opacity:0;pointer-events:none}
+.st.s{left:16px;color:var(--deep);transform:rotate(-12deg)}
+.st.p{right:16px;color:var(--ink);transform:rotate(12deg)}
+.btns{display:flex;justify-content:center;align-items:center;gap:clamp(16px,5vw,30px);margin-top:24px}
+.rb{display:grid;justify-items:center;gap:6px;padding:0;background:none;border:0;color:#fff;font-weight:700;font-size:16px}
+.rb span{display:grid;place-items:center;width:76px;height:76px;border:4px solid var(--ink);border-radius:50%;box-shadow:0 5px 0 var(--ink)}
+.rb.p span{background:#fff}
+.rb.s span{background:var(--pink)}
+.rb svg{width:34px;height:34px}
+.rb:active:not(:disabled) span{translate:0 3px;box-shadow:0 2px 0 var(--ink)}
+.keys{margin:12px 0 0;text-align:center;font-size:15px;opacity:.92}
+.picks ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;max-height:min(62vh,560px);overflow-y:auto}
+.picks li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.badge{padding:2px 10px;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:14px}
+.badge.s{background:var(--pink)}
+.badge.p{background:#f1f1f5}
+.big{margin:.1em 0 .3em;font:400 clamp(26px,4vw,38px)/1.08 Bungee,Impact,sans-serif;overflow-wrap:anywhere}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.thumbs li{display:grid;justify-items:center;gap:4px;width:84px;font-weight:700;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.thumbs img{width:84px;height:84px;object-fit:cover;border:3px solid var(--ink);border-radius:14px;background:#e9ecff}
+
+.rank{list-style:none;margin:14px 0 0;padding:0}
+.rank li{display:grid;grid-template-columns:30px 64px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:2px dashed var(--line)}
+.rank li:first-child{border-top:0}
+.no{font:400 18px Bungee,Impact,sans-serif;text-align:center}
+.rank .th{width:64px;height:64px;border-radius:12px}
+.rt{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.rt b{font:400 18px/1.2 Bungee,Impact,sans-serif;overflow-wrap:anywhere}
+.rt span{font-weight:700;color:var(--soft)}
+.bar{height:14px;margin:6px 0;background:#f1f1f5;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink)}
+.who2{margin:0;font-size:15px;color:#3d3d4d;overflow-wrap:anywhere}
+.players{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.players li{padding:4px 12px;background:#f6f6fa;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:15px}
+.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:3px solid var(--ink);font-weight:700}
+
+.drop{display:grid;place-items:center;gap:2px;margin:16px 0 0;padding:28px 16px;background:#fff1f7;border:3px dashed var(--ink);border-radius:16px;text-align:center;cursor:pointer}
+.drop b{font:400 20px Bungee,Impact,sans-serif}
+.drop small{font-size:15px;color:var(--soft)}
+.drop:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pend{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.pend li{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.pend img{width:64px;height:64px;object-fit:cover;border:2px solid var(--ink);border-radius:12px;background:#e9ecff}
+.rm{min-width:44px;min-height:44px;padding:0;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:20px;line-height:1}
+.rm.sure{padding:0 10px;background:var(--deep);border-color:var(--deep);color:#fff;font-size:14px;font-weight:700}
+.grid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.grid li{position:relative;display:grid;gap:6px;font-weight:700;overflow-wrap:anywhere}
+.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#e9ecff;border:3px solid var(--ink);border-radius:14px}
+.grid .rm{position:absolute;top:6px;right:6px}
+footer{padding-bottom:36px}
+footer p{margin:0;font-size:15px;font-weight:500;opacity:.92}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.go:active,.rb:active span{translate:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>ZZZ smash or pass</h1>
+  <p class="sub">Add character photos, then swipe right to smash or left to pass. See what everyone picked.</p>
+  <nav aria-label="Sections">
+    <button type="button" id="t-play" data-v="play" aria-current="page">Play</button>
+    <button type="button" id="t-results" data-v="results" aria-current="false">Results</button>
+    <button type="button" id="t-deck" data-v="deck" aria-current="false" hidden>Add characters</button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="in">
+  <section id="v-play" aria-label="Play">
+    <div class="play">
+      <div class="nameBox">
+        <form id="nameForm" autocomplete="off">
+          <label for="who">Who's playing?</label>
+          <input id="who" maxlength="24" placeholder="Type your name" autocomplete="nickname">
+        </form>
+        <p class="hint" id="pHint" role="status"></p>
+      </div>
+      <div class="col">
+
+        <div id="deckwrap" hidden>
+          <p class="prog" id="prog" aria-live="polite"></p>
+          <div class="stack" id="stack"></div>
+          <div class="btns">
+            <button class="rb p" id="passBtn" type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#101014" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></span>Pass</button>
+            <button class="ghost" id="undoBtn" type="button">Undo</button>
+            <button class="rb s" id="smashBtn" type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="#101014"/></svg></span>Smash</button>
+          </div>
+          <p class="keys">Swipe the card, tap a button, or use the arrow keys.</p>
+        </div>
+
+        <div class="card" id="doneBox" hidden>
+          <p class="lbl">All done</p>
+          <p class="big" id="doneTitle"></p>
+          <ul class="thumbs" id="doneSm"></ul>
+          <p class="note" id="doneNote" hidden></p>
+          <div class="acts">
+            <button class="go" id="seeRes" type="button">See results</button>
+            <button class="ghost" id="nextP" type="button">Next player</button>
+          </div>
+        </div>
+
+        <div class="card" id="emptyBox" hidden>
+          <h2>No deck yet</h2>
+          <p class="note" id="emptyMsg">Loading the deck…</p>
+          <div class="acts"><button class="go" id="goDeck" type="button" hidden>Add characters</button></div>
+        </div>
+      </div>
+
+      <aside class="card picks" aria-label="Your picks">
+        <div class="bh"><h2>Your picks</h2><span class="cnt" id="pickCnt"></span></div>
+        <p class="note" id="picksEmpty">Your picks show up here as you swipe.</p>
+        <ul id="picksList"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-results" aria-label="Results" hidden>
+    <div class="card">
+      <div class="bh"><h2>Who smashed who</h2><span class="cnt" id="pcount"></span></div>
+      <p class="note" id="rnote">Loading…</p>
+      <ul class="players" id="players"></ul>
+      <ol class="rank" id="rank"></ol>
+      <div class="own" id="ownRes" hidden>
+        <button class="ghost danger" id="clearBtn" type="button">Clear results</button>
+        <span id="confirm" hidden>Clear everyone's picks?
+          <button class="ghost danger" id="yes" type="button">Clear</button>
+          <button class="ghost" id="no" type="button">Keep</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-deck" aria-label="Add characters" hidden>
+    <div class="card">
+      <div class="bh"><h2>Add characters</h2><span class="cnt" id="dcount"></span></div>
+      <p class="note">Pick photos, give each one a name, then add them to the deck. Grown-up characters only, and no photos of real people.</p>
+      <p class="note" id="dnote" hidden></p>
+      <label class="drop" for="files"><b>Choose photos</b><small>You can pick several at once</small></label>
+      <input class="vh" type="file" id="files" accept="image/*" multiple>
+      <ul class="pend" id="pending"></ul>
+      <div class="acts"><button class="go" id="addAll" type="button" hidden>Add to deck</button></div>
+      <p class="hint" id="dHint" role="status"></p>
+      <h3>In the deck</h3>
+      <p class="note" id="deckEmpty">Nothing here yet.</p>
+      <ul class="grid" id="deckGrid"></ul>
+    </div>
+  </section>
+</div></main>
+<datalist id="names"></datalist>
+
+<footer class="band"><div class="in">
+  <p>Fan-made for fun, not affiliated with HoYoverse. Characters only, no photos of real people.</p>
+</div></footer>
+
+<script>
+{
+const NAMES=["Miyabi","Jane Doe","Nicole","Evelyn","Yanagi","Caesar","Astra Yao","Soldier 11","Grace","Yidhari","Zhu Yuan","Rina","Pulchra","Sunbringer","Yixuan","Promeia","Trigger","Orphie & Magus","Velina","Kafka","Sigrid","Robin"];
+const MAX=50,VIEWS=["play","results","deck"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const okAsset=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{8,64}$/.test(s);
+const okKey=s=>typeof s==="string"&&/^[A-Za-z0-9_.~:@+-]{1,190}$/.test(s);
+
+let mode="loading",DB=null,AS=null,asReady=false,canW=null,readOnly=false,isOwner=false;
+let cards=[],votes=new Map(),mine=new Map(),dstate="loading",routed=false,slowT=0;
+let game=null,drag=null,anim=false,stale=false,pending=[],pk=0,busy=false,restore=null,cur="play";
+
+function hint(id,m){$(id).textContent=m}
+function byId(id){return cards.find(c=>c.id===id)||null}
+function canAdd(){return mode==="local"||!!AS}
+function newGame(){return{who:"",order:cards.map(c=>c.id),i:0,picks:{},hist:[],done:false}}
+function idFor(name){
+  let o="";
+  for(const x of new TextEncoder().encode(name.trim().toLowerCase())){
+    const ch=String.fromCharCode(x);
+    o+=/[a-z0-9]/.test(ch)?ch:x===32?"-":"~"+x.toString(16).padStart(2,"0");
+  }
+  return("p-"+o).slice(0,190);
+}
+function guess(file){
+  const base=" "+file.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
+  for(const n of NAMES){
+    const key=n.toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),first=key.split(" ")[0];
+    if(base.includes(" "+key+" ")||(first.length>=4&&base.includes(" "+first+" ")))return n;
+  }
+  return "";
+}
+
+/* ---------- views ---------- */
+function show(v){
+  if(!VIEWS.includes(v))v="play";
+  if(v==="deck"&&!canAdd())v="play";
+  cur=v;
+  for(const k of VIEWS){$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-current",k===v?"page":"false")}
+  if(v==="results")renderResults();
+  if(v==="deck")renderDeck();
+  if(v==="play")renderPlay();
+}
+function go(v){if(location.hash==="#"+v)show(v);else location.hash=v}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+for(const b of document.querySelectorAll("nav button"))b.addEventListener("click",()=>go(b.dataset.v));
+
+/* ---------- play ---------- */
+function syncOrder(){for(const c of cards)if(!game.order.includes(c.id))game.order.push(c.id)}
+function curCard(){
+  while(game.i<game.order.length){const c=byId(game.order[game.i]);if(c&&!(c.id in game.picks))return c;game.i++}
+  return null;
+}
+function nextAfter(i){for(let j=i+1;j<game.order.length;j++){const c=byId(game.order[j]);if(c&&!(c.id in game.picks))return c}return null}
+function cardEl(c,cls){
+  const d=document.createElement("div");d.className="sc "+cls;
+  const im=document.createElement("img");im.alt=c.name;im.draggable=false;im.decoding="async";im.src=c.src;
+  im.addEventListener("error",()=>d.classList.add("broken"),{once:true});
+  const p=document.createElement("p");p.className="nm";p.textContent=c.name;
+  d.append(im,p);
+  if(cls==="top")for(const[k,t]of[["s","Smash"],["p","Pass"]]){const s=document.createElement("span");s.className="st "+k;s.textContent=t;d.append(s)}
+  return d;
+}
+function renderPlay(){
+  if(drag||anim){stale=true;return}
+  stale=false;
+  if(!game)game=newGame();
+  syncOrder();
+  const ready=cards.length>=2;
+  $("emptyBox").hidden=ready;
+  if(!ready){
+    $("deckwrap").hidden=true;$("doneBox").hidden=true;
+    $("emptyMsg").textContent=dstate==="loading"?"Loading the deck…":dstate==="slow"?"Can't reach the deck yet.":canAdd()?(cards.length?"Add at least one more character to start.":"Add at least two characters to start."):"No characters yet. The owner adds them first.";
+    $("goDeck").hidden=!canAdd();
+    renderPicks();return;
+  }
+  if(game.done){$("deckwrap").hidden=true;$("doneBox").hidden=false;renderPicks();return}
+  const c=curCard();
+  if(!c){finish();return}
+  $("doneBox").hidden=true;$("deckwrap").hidden=false;
+  const st=$("stack");st.textContent="";
+  const n=nextAfter(game.i);
+  if(n)st.append(cardEl(n,"back"));
+  st.append(cardEl(c,"top"));
+  const live=game.order.filter(id=>byId(id)),done=live.filter(id=>id in game.picks).length;
+  $("prog").textContent=(game.who?game.who+" · ":"")+"Card "+(done+1)+" of "+live.length;
+  $("undoBtn").disabled=!game.hist.length;
+  renderPicks();
+}
+function renderPicks(){
+  const ids=game?game.hist.filter(id=>byId(id)):[];
+  $("picksEmpty").hidden=ids.length>0;
+  const s=ids.filter(id=>game.picks[id]==="s").length;
+  $("pickCnt").textContent=ids.length?s+" smash · "+(ids.length-s)+" pass":"";
+  $("picksList").innerHTML=ids.slice().reverse().map(id=>{const c=byId(id),k=game.picks[id];return`<li><img class="th" src="${esc(c.src)}" alt=""><span>${esc(c.name)}</span><span class="badge ${k}">${k==="s"?"Smash":"Pass"}</span></li>`}).join("");
+}
+function needName(){
+  if(game.who)return true;
+  const v=$("who").value.trim();
+  if(!v){hint("pHint","Type your name first so everyone knows who picked what.");$("who").focus();return false}
+  game.who=v.slice(0,24);store.set("zs.name",game.who);hint("pHint","");
+  return true;
+}
+function decide(ch){
+  if(anim||!game||game.done||cards.length<2)return;
+  const c=curCard();if(!c||!needName())return;
+  game.picks[c.id]=ch;game.hist.push(c.id);game.i++;
+  const el=$("stack").querySelector(".top");
+  if(el&&!reduce){
+    anim=true;
+    el.style.transition="transform .28s ease-in";
+    el.style.transform=`translate(${ch==="s"?140:-140}%,-4%) rotate(${ch==="s"?18:-18}deg)`;
+    el.querySelector(".st."+ch).style.opacity=1;
+    setTimeout(()=>{anim=false;renderPlay()},270);
+  }else renderPlay();
+}
+function undo(){
+  if(anim||!game||!game.hist.length||game.done)return;
+  const id=game.hist.pop();delete game.picks[id];
+  const i=game.order.indexOf(id);game.i=i<0?0:i;
+  renderPlay();
+}
+async function finish(){
+  if(game.done)return;
+  game.done=true;
+  const ids=game.hist.filter(id=>byId(id)),sm=ids.filter(id=>game.picks[id]==="s");
+  $("doneTitle").textContent=`${game.who} smashed ${sm.length} of ${ids.length}`;
+  $("doneSm").innerHTML=sm.map(id=>{const c=byId(id);return`<li><img src="${esc(c.src)}" alt=""><span>${esc(c.name)}</span></li>`}).join("");
+  renderPlay();
+  const rec={who:game.who,picks:{...game.picks},at:Date.now()},key=idFor(game.who);
+  mine.set(key,rec);
+  let note="";
+  if(mode==="remote"&&!readOnly&&canW!==false){
+    try{await DB.doc("votes/"+key).set(rec);mine.delete(key)}
+    catch(err){if(err&&err.code==="invalid_argument")readOnly=true;else note="Your picks didn't save. They only show on this device for now."}
+  }
+  if(mode==="remote"&&(readOnly||canW===false))note="Your picks can't be saved from this link, so they only show on this device.";
+  if(mode==="local")note="On this copy of the game, results only include people who played on this device.";
+  $("doneNote").textContent=note;$("doneNote").hidden=!note;
+  renderResults();
+}
+
+const stack=$("stack");
+stack.addEventListener("pointerdown",e=>{
+  const t=e.target.closest(".top");
+  if(!t||anim||e.button>0)return;
+  if(!needName())return;
+  drag={x:e.clientX,y:e.clientY,t0:performance.now(),el:t,dx:0,id:e.pointerId};
+  t.setPointerCapture(e.pointerId);t.style.transition="none";
+});
+stack.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.dx=e.clientX-drag.x;
+  const dy=(e.clientY-drag.y)*.15,k=Math.min(1,Math.abs(drag.dx)/110);
+  drag.el.style.transform=`translate(${drag.dx}px,${dy}px) rotate(${drag.dx*.05}deg)`;
+  drag.el.querySelector(".st.s").style.opacity=drag.dx>0?k:0;
+  drag.el.querySelector(".st.p").style.opacity=drag.dx<0?k:0;
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  const w=d.el.offsetWidth||300,v=Math.abs(d.dx)/Math.max(1,performance.now()-d.t0);
+  if(Math.abs(d.dx)>w*.28||(v>.7&&Math.abs(d.dx)>40)){decide(d.dx>0?"s":"p");return}
+  d.el.style.transition="transform .22s ease-out";d.el.style.transform="";
+  for(const s of d.el.querySelectorAll(".st"))s.style.opacity=0;
+  if(stale)setTimeout(renderPlay,230);
+}
+stack.addEventListener("pointerup",endDrag);
+stack.addEventListener("pointercancel",endDrag);
+$("passBtn").addEventListener("click",()=>decide("p"));
+$("smashBtn").addEventListener("click",()=>decide("s"));
+$("undoBtn").addEventListener("click",undo);
+$("nameForm").addEventListener("submit",e=>{e.preventDefault();if($("who").value.trim()){hint("pHint","Swipe right to smash, left to pass.");$("who").blur()}});
+$("who").addEventListener("input",()=>{if($("pHint").textContent.startsWith("Type your name"))hint("pHint","")});
+addEventListener("keydown",e=>{
+  if(cur!=="play"||e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select")))return;
+  if(e.key==="ArrowLeft"){e.preventDefault();decide("p")}
+  else if(e.key==="ArrowRight"){e.preventDefault();decide("s")}
+});
+$("seeRes").addEventListener("click",()=>go("results"));
+$("nextP").addEventListener("click",()=>{game=newGame();$("who").value="";hint("pHint","");renderPlay();$("who").focus()});
+$("goDeck").addEventListener("click",()=>go("deck"));
+
+/* ---------- results ---------- */
+function allVotes(){const m=new Map(votes);for(const[k,v]of mine)m.set(k,{...v,local:true});return m}
+function renderResults(){
+  const vs=[...allVotes().values()].sort((a,b)=>b.at-a.at);
+  $("pcount").textContent=vs.length?vs.length+(vs.length===1?" player":" players"):"";
+  $("players").innerHTML=vs.map(v=>{const s=cards.filter(c=>v.picks[c.id]==="s").length;return`<li>${esc(v.who)} · ${s} smash${v.local&&mode==="remote"?" · not saved":""}</li>`}).join("");
+  const rows=cards.map(c=>{const s=[],p=[];for(const v of vs){const x=v.picks[c.id];if(x==="s")s.push(v.who);else if(x==="p")p.push(v.who)}const t=s.length+p.length;return{c,s,p,t,pct:t?Math.round(100*s.length/t):0}});
+  rows.sort((a,b)=>(b.t?1:0)-(a.t?1:0)||b.pct-a.pct||b.s.length-a.s.length||a.c.name.localeCompare(b.c.name));
+  $("rank").innerHTML=vs.length?rows.map((r,i)=>`<li><span class="no">${i+1}</span><img class="th" src="${esc(r.c.src)}" alt="" loading="lazy"><div><div class="rt"><b>${esc(r.c.name)}</b><span>${r.t?r.pct+"% smash":"No votes yet"}</span></div><div class="bar"><i style="width:${r.pct}%"></i></div>${r.t?`<p class="who2">${r.s.length?"Smash: "+r.s.map(esc).join(", "):""}${r.s.length&&r.p.length?" · ":""}${r.p.length?"Pass: "+r.p.map(esc).join(", "):""}</p>`:""}</div></li>`).join(""):"";
+  let m="";
+  if(dstate==="loading")m="Loading…";
+  else if(dstate==="slow")m="Can't reach the results yet.";
+  else if(cards.length<2)m="Add characters to the deck first, then play.";
+  else if(!vs.length)m="No one has played yet. Results show up here after each player finishes.";
+  if(mode==="local"&&vs.length)m="Only people who played on this device show up here.";
+  if(mode==="remote"&&(readOnly||canW===false))m=(m?m+" ":"")+"Your picks can't be saved from this link.";
+  $("rnote").textContent=m;$("rnote").hidden=!m;
+  $("ownRes").hidden=!(vs.length&&(isOwner||mode==="local"));
+}
+$("clearBtn").addEventListener("click",()=>{$("confirm").hidden=false;$("clearBtn").hidden=true});
+$("no").addEventListener("click",()=>{$("confirm").hidden=true;$("clearBtn").hidden=false});
+$("yes").addEventListener("click",async()=>{
+  $("confirm").hidden=true;$("clearBtn").hidden=false;
+  mine.clear();
+  if(mode==="remote"){try{for(const k of[...votes.keys()])await DB.doc("votes/"+k).delete()}catch(e){$("rnote").textContent="Couldn't clear everything. Try again.";$("rnote").hidden=false}}
+  renderResults();
+});
+
+/* ---------- deck ---------- */
+function renderDeck(){
+  $("dcount").textContent=cards.length+" of "+MAX;
+  $("deckEmpty").hidden=cards.length>0;
+  $("deckGrid").innerHTML=cards.map(c=>`<li><img src="${esc(c.src)}" alt="" loading="lazy"><span>${esc(c.name)}</span>${canAdd()?`<button type="button" class="rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button>`:""}</li>`).join("");
+  const n=mode==="local"?"Photos you add here stay on this device and disappear when you close the page.":"";
+  $("dnote").textContent=n;$("dnote").hidden=!n;
+}
+function renderPending(){
+  $("pending").innerHTML=pending.map((p,i)=>`<li><img src="${esc(p.url)}" alt=""><input id="pn${p.k}" data-k="${p.k}" list="names" maxlength="32" placeholder="Character name" value="${esc(p.name)}" aria-label="Name for photo ${i+1}"><button type="button" class="rm" data-k="${p.k}" aria-label="Remove this photo">×</button></li>`).join("");
+  $("addAll").hidden=!pending.length;
+  $("addAll").textContent=pending.length===1?"Add 1 character":"Add "+pending.length+" characters";
+}
+async function shrink(file){
+  let img;
+  try{img=await createImageBitmap(file)}
+  catch(e){img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej({code:"decode"})};im.src=u})}
+  const w=img.width,h=img.height;
+  if(!w||!h)throw{code:"decode"};
+  const k=Math.min(1,1000/Math.max(w,h)),c=document.createElement("canvas");
+  c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const g=c.getContext("2d");g.fillStyle="#e9ecff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej({code:"decode"}),"image/jpeg",.86));
+}
+async function addCard(p){
+  const blob=await shrink(p.file),name=p.name.trim().slice(0,32);
+  if(mode==="local"){cards.push({id:"l"+(++pk),name,src:URL.createObjectURL(blob),at:Date.now()});onCards();return}
+  const up=await AS.upload(blob,{type:"image/jpeg"});
+  try{await DB.collection("cards").add({name,img:up.id,at:Date.now()})}
+  catch(e){try{await AS.delete(up.id)}catch(_){}throw e}
+}
+function msgFor(err){
+  const c=err&&err.code;
+  if(c==="decode")return"Couldn't read that photo. Try a JPG or PNG.";
+  if(c==="too_large")return"That photo is too big.";
+  if(c==="unsupported_type")return err.message||"That kind of file can't be added.";
+  if(c==="quota_or_state")return"Storage is full. Remove some characters first.";
+  if(c==="rate_limited")return"Too many uploads at once. Wait a moment and try again.";
+  if(c==="invalid_argument"||c==="not_granted")return"You can't add characters from this link.";
+  return"Couldn't add that photo. Try again.";
+}
+$("files").addEventListener("change",e=>{
+  const fs=[...e.target.files];e.target.value="";
+  const room=MAX-cards.length-pending.length;
+  if(room<=0){hint("dHint","The deck is full ("+MAX+" characters).");return}
+  for(const f of fs.slice(0,room)){if(f.type&&!/^image\//.test(f.type))continue;pending.push({k:++pk,file:f,url:URL.createObjectURL(f),name:guess(f.name)})}
+  hint("dHint",fs.length>room?"Only "+room+" more fit in the deck.":"");
+  renderPending();
+  const first=pending.find(p=>!p.name);if(first)$("pn"+first.k).focus();
+});
+$("pending").addEventListener("input",e=>{const p=pending.find(x=>String(x.k)===e.target.dataset.k);if(p)p.name=e.target.value});
+$("pending").addEventListener("click",e=>{
+  const b=e.target.closest("button.rm");if(!b||busy)return;
+  const p=pending.find(x=>String(x.k)===b.dataset.k);if(!p)return;
+  URL.revokeObjectURL(p.url);pending=pending.filter(x=>x!==p);renderPending();
+});
+$("addAll").addEventListener("click",async()=>{
+  if(busy)return;
+  const miss=pending.find(p=>!p.name.trim());
+  if(miss){hint("dHint","Give every photo a name first.");$("pn"+miss.k).focus();return}
+  busy=true;$("addAll").disabled=true;
+  const total=pending.length;let ok=0;
+  for(const p of[...pending]){
+    hint("dHint",`Adding ${ok+1} of ${total}…`);
+    try{await addCard(p);ok++;URL.revokeObjectURL(p.url);pending=pending.filter(x=>x!==p);renderPending()}
+    catch(err){hint("dHint",msgFor(err));break}
+  }
+  busy=false;$("addAll").disabled=false;
+  if(!pending.length)hint("dHint",ok===1?"Added 1 character.":"Added "+ok+" characters.");
+});
+$("deckGrid").addEventListener("click",async e=>{
+  const b=e.target.closest("button.rm");if(!b||busy)return;
+  const c=byId(b.dataset.id);if(!c)return;
+  if(b.dataset.sure!=="1"){
+    b.dataset.sure="1";b.textContent="Remove?";b.classList.add("sure");b.setAttribute("aria-label","Tap again to remove "+c.name);
+    setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="×";b.classList.remove("sure");b.setAttribute("aria-label","Remove "+c.name)}},4000);
+    return;
+  }
+  if(mode==="local"){cards=cards.filter(x=>x!==c);URL.revokeObjectURL(c.src);onCards();return}
+  try{await DB.doc("cards/"+c.id).delete();if(AS&&c.img)AS.delete(c.img).catch(()=>{})}
+  catch(err){hint("dHint","Couldn't remove that one. Try again.")}
+});
+
+/* ---------- data ---------- */
+function cleanVote(d){
+  if(!d||typeof d.who!=="string"||!d.picks||typeof d.picks!=="object")return null;
+  const who=d.who.trim().slice(0,24);if(!who)return null;
+  const picks={};
+  for(const[k,v]of Object.entries(d.picks).slice(0,200))if(okKey(k)&&(v==="s"||v==="p"))picks[k]=v;
+  return{who,picks,at:Number.isFinite(d.at)?d.at:0};
+}
+function onCards(){
+  if(!game)game=newGame();
+  if(restore&&cards.length){
+    const r=restore;restore=null;
+    if(Array.isArray(r.order)&&!r.done){
+      const picks={};for(const[k,v]of Object.entries(r.picks||{}))if(okKey(k)&&(v==="s"||v==="p"))picks[k]=v;
+      game={who:typeof r.who==="string"?r.who.slice(0,24):"",order:r.order.filter(okKey),i:0,picks,hist:Array.isArray(r.hist)?r.hist.filter(k=>k in picks):[],done:false};
+      if(game.who)$("who").value=game.who;
+    }
+  }
+  $("t-deck").hidden=!canAdd();
+  renderPlay();renderResults();
+  if(cur==="deck")renderDeck();
+  if(!routed&&asReady&&(dstate==="live"||dstate==="none"||dstate==="error")){
+    routed=true;
+    const h=location.hash.slice(1);
+    show(VIEWS.includes(h)?h:(canAdd()&&cards.length<2?"deck":"play"));
+  }
+}
+function local(){mode="local";dstate="none";asReady=true;clearTimeout(slowT);onCards()}
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+async function init(){
+  if(!(window.claude&&window.claude.use)){local();return}
+  slowT=setTimeout(()=>{if(dstate==="loading"){dstate="slow";asReady=true;onCards()}},10000);
+  const[db,user]=await Promise.all([use("db"),use("user")]);
+  if(user){
+    try{isOwner=!!(await user.isOwner())}catch(e){}
+    try{canW=await user.can("data.write")}catch(e){canW=null}
+  }
+  if(!db){local();return}
+  DB=db;mode="remote";
+  use("assets").then(a=>{AS=a;asReady=true;onCards()});
+  DB.collection("cards").orderBy("at","asc").limit(MAX).onSnapshot(snap=>{
+    const arr=[];
+    for(const d of snap.docs){
+      const v=d.data()||{},name=typeof v.name==="string"?v.name.trim().slice(0,32):"";
+      if(!name||!okAsset(v.img))continue;
+      arr.push({id:d.id,name,img:v.img,src:"/_blob/"+v.img,at:Number.isFinite(v.at)?v.at:0});
+    }
+    cards=arr;
+    if(!snap.metadata.fromCache){dstate="live";clearTimeout(slowT)}
+    onCards();
+  },()=>{clearTimeout(slowT);dstate="error";onCards()});
+  DB.collection("votes").orderBy("at","desc").limit(300).onSnapshot(snap=>{
+    const m=new Map();
+    for(const d of snap.docs){const v=cleanVote(d.data());if(v)m.set(d.id,v)}
+    votes=m;renderResults();
+  },()=>{});
+  onCards();
+}
+
+$("names").innerHTML=NAMES.map(n=>`<option value="${esc(n)}"></option>`).join("");
+$("who").value=store.get("zs.name")||"";
+game=newGame();
+renderPlay();renderResults();
+const hot=window.claude&&window.claude.hot;
+if(hot&&typeof hot.snapshot==="function")hot.snapshot(()=>({g:game&&!game.done&&game.hist.length?game:null}));
+function start(data){
+  if(data&&data.g&&typeof data.g==="object")restore=data.g;
+  if(document.readyState==="complete")init();else addEventListener("load",init,{once:true});
+}
+if(hot&&typeof hot.ready==="function")hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
